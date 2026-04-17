@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互動程式設計_413570341</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --accent-color: #3498db;
+            --btn-bg: #f0f0f0;
+        }
+
+        .dark-mode {
+            --bg-color: #1a1a1a;
+            --text-color: #ffffff;
+            --btn-bg: #333333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        /* 響應式容器 */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* 標題列佈局 */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            padding: 8px 15px;
+            background-color: var(--accent-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        h1 {
+            flex-grow: 1;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        /* 工具列按鈕 */
+        .toolbox {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .tool-btn {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background-color: var(--btn-bg);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            flex: 1 1 150px;
+            max-width: 250px;
+        }
+
+        /* 時間顯示區 */
+        .display-area {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 30px 0;
+            font-family: monospace;
+            min-height: 100px;
+        }
+
+        /* 輸入表單 */
+        .input-form {
+            display: grid;
+            gap: 15px;
+            background-color: rgba(128, 128, 128, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        /* 資訊顯示 */
+        .info-card {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px dashed var(--accent-color);
+            border-radius: 10px;
+        }
+
+        /* 注音樣式 */
+        ruby rt {
+            font-size: 0.5em;
+            color: var(--accent-color);
+        }
+
+        /* 手機版微調 */
+        @media (max-width: 480px) {
+            h1 { font-size: 1.2rem; }
+            .display-area { font-size: 2.5rem; }
+            header { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app" :class="{ 'dark-mode': isDarkMode }">
+    <div class="container">
+        <!-- 標題列 -->
+        <header>
+            <a href="https://www.et.tku.edu.tw/" target="_blank" class="nav-btn">
+                <template v-if="showZhuyin">
+                    <ruby>淡<rt>ㄉㄢˋ</rt></ruby><ruby>江<rt>ㄐㄧㄤ</rt></ruby><ruby>教<rt>ㄐㄧㄠˋ</rt></ruby><ruby>科<rt>ㄎㄜ</rt></ruby><ruby>系<rt>ㄒㄧˋ</rt></ruby>
+                </template>
+                <template v-else>淡江教科系</template>
+            </a>
+            <h1>
+                <template v-if="showZhuyin">
+                    <ruby>互<rt>ㄏㄨˋ</rt></ruby><ruby>動<rt>ㄉㄨㄥˋ</rt></ruby><ruby>程<rt>ㄔㄥˊ</rt></ruby><ruby>式<rt>ㄕˋ</rt></ruby><ruby>設<rt>ㄕㄜˋ</rt></ruby><ruby>計<rt>ㄐㄧˋ</rt></ruby>_413570341
+                </template>
+                <template v-else>互動程式設計_413570341</template>
+            </h1>
+        </header>
+
+        <!-- 工具按鈕區 -->
+        <div class="toolbox">
+            <button class="tool-btn" @click="toggleMode">
+                <span v-if="!showZhuyin">{{ isCountdownMode ? '切換為現在時間' : '切換為倒數計時' }}</span>
+                <span v-else>
+                    <ruby>切<rt>ㄑㄧㄝ</rt></ruby><ruby>換<rt>ㄏㄨㄢˋ</rt></ruby><ruby>時<rt>ㄕˊ</rt></ruby><ruby>間<rt>ㄐㄧㄢ</rt></ruby>
+                </span>
+            </button>
+            <button class="tool-btn" @click="showZhuyin = !showZhuyin">
+                {{ showZhuyin ? '隱藏注音符號' : '加上注音符號' }}
+            </button>
+            <button class="tool-btn" @click="isDarkMode = !isDarkMode">
+                {{ isDarkMode ? '白底黑字模式' : '黑底白字模式' }}
+            </button>
+        </div>
+
+        <!-- 時間顯示區 -->
+        <div class="display-area">
+            {{ isCountdownMode ? formatTime(countdownValue) : currentTime }}
+        </div>
+
+        <!-- 輸入區域 -->
+        <div class="input-form">
+            <div class="form-group">
+                <label>
+                    <template v-if="showZhuyin"><ruby>科<rt>ㄎㄜ</rt></ruby><ruby>目<rt>ㄇㄨˋ</rt></ruby></template>
+                    <template v-else>科目</template>
+                </label>
+                <input type="text" v-model="examData.subject" placeholder="請輸入科目">
+            </div>
+            <div class="form-group">
+                <label>
+                    <template v-if="showZhuyin"><ruby>監<rt>ㄐㄧㄢ</rt></ruby><ruby>考<rt>ㄎㄠˇ</rt></ruby><ruby>老<rt>ㄌㄠˇ</rt></ruby><ruby>師<rt>ㄕ</rt></ruby></template>
+                    <template v-else>監考老師</template>
+                </label>
+                <input type="text" v-model="examData.teacher" placeholder="請輸入老師姓名">
+            </div>
+            <div class="form-group">
+                <label>
+                    <template v-if="showZhuyin"><ruby>設<rt>ㄕㄜˋ</rt></ruby><ruby>定<rt>ㄉㄧㄥˋ</rt></ruby><ruby>秒<rt>ㄇㄧㄠˇ</rt></ruby><ruby>數<rt>ㄕㄨˋ</rt></ruby></template>
+                    <template v-else>設定秒數 (倒數用)</template>
+                </label>
+                <input type="number" v-model.number="inputSeconds" @change="resetCountdown">
+            </div>
+        </div>
+
+        <!-- 資訊顯示區 -->
+        <div class="info-card" v-if="examData.subject || examData.teacher">
+            <h3>
+                <template v-if="showZhuyin"><ruby>當<rt>ㄉㄤ</rt></ruby><ruby>前<rt>ㄑㄧㄢˊ</rt></ruby><ruby>資<rt>ㄗ</rt></ruby><ruby>訊<rt>ㄒㄩㄣˋ</rt></ruby></template>
+                <template v-else>當前資訊</template>
+            </h3>
+            <p>科目：{{ examData.subject }}</p>
+            <p>監考老師：{{ examData.teacher }}</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, onMounted, onUnmounted } = Vue;
+
+    createApp({
+        setup() {
+            const isDarkMode = ref(false);
+            const showZhuyin = ref(false);
+            const isCountdownMode = ref(false);
+            const currentTime = ref('');
+            const countdownValue = ref(0);
+            const inputSeconds = ref(60);
+            
+            const examData = ref({
+                subject: '',
+                teacher: ''
+            });
+
+            let timer = null;
+
+            // 更新現在時間
+            const updateTime = () => {
+                const now = new Date();
+                currentTime.value = now.toLocaleTimeString('zh-TW', { hour12: false });
+                
+                if (isCountdownMode.value && countdownValue.value > 0) {
+                    countdownValue.value--;
+                }
+            };
+
+            const toggleMode = () => {
+                isCountdownMode.value = !isCountdownMode.value;
+                if (isCountdownMode.value) {
+                    resetCountdown();
+                }
+            };
+
+            const resetCountdown = () => {
+                countdownValue.value = inputSeconds.value;
+            };
+
+            const formatTime = (seconds) => {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            };
+
+            onMounted(() => {
+                updateTime();
+                timer = setInterval(updateTime, 1000);
+            });
+
+            onUnmounted(() => {
+                clearInterval(timer);
+            });
+
+            return {
+                isDarkMode,
+                showZhuyin,
+                isCountdownMode,
+                currentTime,
+                countdownValue,
+                inputSeconds,
+                examData,
+                toggleMode,
+                resetCountdown,
+                formatTime
+            };
+        }
+    }).mount('#app');
+</script>
+
+</body>
+</html>
